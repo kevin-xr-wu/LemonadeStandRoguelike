@@ -1006,18 +1006,18 @@ const LOCATIONS=[
    holds for a player who never changes them. Chilled flavors get a little extra appeal: their only fans, athletes,
    also buy Classic Sweet at its starting price, so without it they'd add little for that player. */
 const RECIPES={
-  classic:{name:"Classic Sweet", rar:"common", origin:"USA · 1979",        tags:["SWEET"],         appeal:1.0, price:2.50, needs:{},                  desc:"Lemons, sugar and water. The first recipe."},
+  classic:{name:"Classic Sweet", rar:"common", origin:"USA",               tags:["SWEET"],         appeal:1.0, price:2.50, needs:{},                  desc:"Just lemons, sugar and water."},
   strawberry:{name:"Strawberry Lemonade", rar:"common", origin:"USA",          tags:["SWEET"],         appeal:1.055,price:3.25, needs:{strawberries:1},    desc:"Lemonade with fresh strawberries."},
   limonana:{name:"Limonana", rar:"common", origin:"Levant",             tags:["CHILLED"],       appeal:1.105,price:2.50, needs:{mint:1},            desc:"Mint blended with crushed ice."},
   brazilian:{name:"Brazilian Lemonade", rar:"epic", origin:"Brazil",         tags:["SWEET","FANCY"], appeal:1.08,price:3.75, needs:{condmilk:1},        desc:"Creamy with condensed milk."},
   shikanji:{name:"Shikanji", rar:"common", origin:"India",              tags:["SOUR"],          appeal:1.16,price:3.00, needs:{sugar:3,ginger:1,blacksalt:1},desc:"Lemon drink with black salt and ginger."},
   chia:{name:"Agua de Limón con Chía", rar:"common", origin:"Mexico",          tags:["CHILLED"],       appeal:1.095,price:2.50, needs:{chia:1},            desc:"Lemonade with chia seeds."},
-  citron:{name:"Citron Pressé", rar:"rare", origin:"France",            tags:["FIZZY","SOUR"],  appeal:1.15,price:3.50, needs:{sparkling:1},      desc:"Paris cafe style. Tart and sparkling."},
+  citron:{name:"French Limonade", rar:"rare", origin:"France",            tags:["FIZZY","SOUR"],  appeal:1.15,price:3.50, needs:{sparkling:1},      desc:"France's fizzy lemonade. Tart and sparkling."},
   rosewater:{name:"Sharbat-e-Limoo", rar:"epic", origin:"Iran",               tags:["FANCY","SWEET"], appeal:1.07,price:3.75, needs:{sugar:3,rosewater:1},desc:"Lemon with rosewater."},
   salted:{name:"Salted Lemonade", rar:"common", origin:"Vietnam",            tags:["SOUR"],          appeal:1.02,price:3.00, needs:{seasalt:1},         desc:"Salty lemon drink."},
   palmer:{name:"Arnold Palmer", rar:"rare", origin:"USA",                tags:["SWEET","SOUR"],  appeal:1.125,price:3.50, needs:{blacktea:1},        desc:"Half iced tea, half lemonade."},
-  cucumber:{name:"Cucumber Lemonade", rar:"common", origin:"Spa classic",       tags:["CHILLED"],       appeal:1.12,price:2.50, needs:{cucumbering:1},     desc:"Cool cucumber lemonade."},
-  ramune:{name:"Ramune Lemonade", rar:"rare", origin:"Japan",              tags:["FIZZY","SWEET"], appeal:1.13,price:3.75, needs:{sparkling:2},       desc:"Japanese soda-shop fizz."}
+  cucumber:{name:"Cucumber Lemonade", rar:"common", origin:"Mexico",            tags:["CHILLED"],       appeal:1.12,price:2.50, needs:{cucumbering:1},     desc:"Cool cucumber lemonade, like Mexico's agua de pepino."},
+  ramune:{name:"Ramune", rar:"rare", origin:"Japan",              tags:["FIZZY","SWEET"], appeal:1.13,price:3.75, needs:{sparkling:2},       desc:"Japan's fizzy lemonade, sold in a bottle with a marble."}
 };
 /* ---------- Inventory: ingredients, the shop ----------
    Every cup takes 2 lemons and 2 sugar, plus its flavor's own supplies (RECIPES needs, per cup). A few real recipes
@@ -1288,7 +1288,7 @@ function computeBuild(){
   if(S.gear.includes("secondcart"))b.demandMult*=1.3;
   if(S.gear.includes("mascot"))b.demandMult*=1.15;
   if(S.gear.includes("pitcher"))b.demandMult*=1.1;
-  if(S.gear.includes("passport"))b.demandMult*=1+0.08*new Set(S.recipes.map(rk=>RECIPES[rk].origin.split(" · ")[0])).size;
+  if(S.gear.includes("passport"))b.demandMult*=1+0.08*new Set(S.recipes.map(rk=>RECIPES[rk].origin)).size;
   if(S.gear.includes("franchiseflag"))b.demandMult*=1+0.03*S.gear.length; // worth more with every slot you fill
   if(S.gear.includes("rainbow"))b.demandMult*=1+0.11*new Set(S.recipes.flatMap(rk=>RECIPES[rk].tags)).size;
   if(S.gear.includes("tipjar"))b.tipMult*=3;
@@ -1718,7 +1718,7 @@ function mPricesHtml(){
   return `<div class="mLbl">Today's prices</div><div class="prices" onwheel="wheelSideways(event,this)">${S.recipes.map(rk=>{const r=RECIPES[rk],p=M.prices[rk],ok=canPour(rk,S.inv);
     const special=M.special===rk&&S.gear.includes("special")?' <span class="tag">Special</span>':"";
     return `<div class="price${ok?"":" out"}">${iconHtml("flavor",rk,true)}
-      <div><span class="pName" tabindex="0"${tip(`${r.desc} From: ${r.origin.replace(" · ",", ")}.`)}>${r.name}</span><div>${tagChips(r.tags)}${special}</div></div>
+      <div><span class="pName" tabindex="0"${tip(`${r.desc} From: ${r.origin}.`)}>${r.name}</span><div>${tagChips(r.tags)}${special}</div></div>
       ${ok?stepperHtml("price-"+rk,fmt(p),`stepPrice('${rk}',-1)`,`stepPrice('${rk}',1)`,`Lower ${r.name} price, now ${fmt(p)}`,`Raise ${r.name} price, now ${fmt(p)}`,p<=0.5,p>=priceMax())
         :`<div class="pOut">Need ${missingIds(rk).map(k=>iconHtml("supply",k)).join(" ")}</div>`}
     </div>`}).join("")}</div>`;
@@ -2234,7 +2234,7 @@ function draftCardHtml(p){
   if(p.kind==="gear")return gearCard(GEAR.find(x=>x.id===p.id),S.gear.length>=gearSlots());
   if(p.kind==="recipe"){const r=RECIPES[p.id];const needs=Object.entries(cupNeeds(p.id)).map(([k,v])=>v+iconHtml("supply",k)).join(" ");
     const price=S.menuPrices[p.id]!=null?S.menuPrices[p.id]:r.price;
-    return {cls:"flavor",rar:r.rar,label:`${RARITY[r.rar]} flavor`,art:`${iconHtml("flavor",p.id)}<span class="artTags">${tagChips(r.tags,false)}</span>`,title:r.name,from:r.origin.replace(" · ",", "),
+    return {cls:"flavor",rar:r.rar,label:`${RARITY[r.rar]} flavor`,art:`${iconHtml("flavor",p.id)}<span class="artTags">${tagChips(r.tags,false)}</span>`,title:r.name,from:r.origin,
       desc:`${r.desc}<br>Sells for <b>${fmt(price)}</b>.<br>Each cup takes ${needs}.`+(fitsShelf([...S.recipes,p.id])?"":`<br><b class="warn">Your supply shelf is full. You'll swap a flavor out.</b>`)}}
   const amt=fmt(giftAmt());
   return {cls:"cash",art:`<i class="coinPile" role="img" aria-label="Coins"></i><b class="artAmt">+${amt}</b>`,title:"Cousin's Gift",desc:`+${amt} cash right now. It gets bigger later in the summer.`};
