@@ -423,13 +423,10 @@ h2+.learn{margin:0 0 8px}
   .guessBar i.long{display:none}
   .guessBar #btnOpen{flex:0 0 auto;margin-left:auto;padding:10px 16px!important}
 }
-@media (max-width:560px){ /* phones: one-row top bar (sound moves down to the forecast row), stacked shelf */
+@media (max-width:560px){ /* phones: stacked shelf */
   .playBtn{padding:14px 40px}
   .title .scoresBtn{padding:8px 20px;font-size:var(--fs-md)}
-  #app:has(.stage) #btnSound{position:absolute;left:8px;bottom:5px;padding:0} /* the left end of the forecast row, across from End run */
-  #app:has(.stage) .hudWx{padding-left:40px}
   .hud{gap:12px}
-  .helpBtn{margin-left:auto}
   .shelf .slots{order:3;flex:1 1 100%}
   .slot{width:40px;height:40px}
   .highlights{grid-template-columns:repeat(2,1fr)}
@@ -454,7 +451,6 @@ button,input,select{touch-action:manipulation}
   .big{font-size:var(--fs-md)}
   /* HUD: icons stay at 2× so they read on a phone; the bar gets tighter instead */
   .hud{gap:16px;top:4px;padding:4px 6px 4px 10px;border-radius:12px}
-  .hud .money,.dayNum{font-size:var(--fs-lg)}
   .hudCoins,.hudDay{gap:5px}
   .helpBtn{width:30px;height:30px}
   .iconBtn{padding:6px 9px;border-radius:10px}
@@ -493,8 +489,6 @@ button,input,select{touch-action:manipulation}
   #tipBox.card{width:min(320px,calc(100vw - 16px))} /* the card lies on its side here, so it needs the width */
 }
 @media (max-width:380px){
-  .hud{gap:8px}
-  .hud .money{font-size:var(--fs-md)}
   .btn{padding:12px 18px;font-size:var(--fs-md)}
 }
 @media (max-height:500px) and (orientation:landscape){
@@ -672,14 +666,20 @@ body:has(.stage){overflow:hidden}
   .dock .stepper button{width:34px;height:34px}
   .dock .stepper b{min-width:46px;font-size:var(--fs-md)}
 }
-@media (max-width:1100px){
+/* The HUD holds six digits of money at every width, with a full stand (7 upgrade slots) on day 100. Below 1240px it takes two rows:
+   the forecast goes on the second, with sound and help at its left end and End run at its right. */
+@media (max-width:1400px){.hud{gap:14px}}
+@media (max-width:1239px){
   :root{--hudH:96px}
   #app:has(.stage) .hud{flex-wrap:wrap;row-gap:2px}
+  #app:has(.stage) #btnSound{position:absolute;left:8px;bottom:5px;padding:0}
+  #app:has(.stage) #btnHelp{position:absolute;left:46px;bottom:6px;width:30px;height:30px}
   .hudWx{order:10;flex:1 1 100%;justify-content:center;border-top:1px solid rgba(255,247,224,.15);padding:2px 0 1px} /* the 32px forecast icon fills the row */
-  #app:has(.stage) .hudWx{padding-right:84px} /* room for End run, which sits at the right end of the forecast row */
+  #app:has(.stage) .hudWx{padding-inline:84px} /* room for the buttons at each end of the row */
   #app:has(.stage) .hudEnd{position:absolute;right:8px;bottom:8px}
   .hudWx b{font-size:var(--fs-lg)}
 }
+@media (max-width:800px){.hud .money,.dayNum{font-size:var(--fs-lg)}}
 @media (max-width:720px){
   :root{--hudH:78px}
   .skyTop{grid-template-columns:minmax(0,1fr);justify-items:stretch} /* minmax(0,…): a one-line news note (fit-min) can't widen the spot card past the screen */
@@ -710,7 +710,22 @@ body:has(.stage){overflow:hidden}
   .starNum{display:block;font-family:var(--font-display);font-size:var(--fs-lg);color:var(--lemon);line-height:1}
   .hud .calPage{display:none}
   .hud .dayNum{display:flex;flex-direction:column;align-items:center;font-size:var(--fs-lg)}
+  #app:has(.stage) .hudWx{gap:4px;padding-inline:66px 62px}
+  #app:has(.stage) #btnHelp{left:42px}
+  .hudEnd{padding-inline:8px}
   .hud .dayNum small{font-family:var(--font-body);font-size:var(--fs-xs);font-weight:800;line-height:1.1;color:var(--paper2);text-transform:uppercase}
+}
+@media (max-width:389px){.hudWx b{font-size:var(--fs-md)}}
+@media (max-width:380px){
+  .hud{gap:8px}
+  .hud .money{font-size:var(--fs-md)}
+}
+@media (max-width:359px){ /* the narrowest phones */
+  .hud{gap:5px;padding-inline:8px 4px}
+  .hudCoins{gap:3px}
+  .hudTray{gap:2px;padding-inline:2px}
+  .hudWx .icon{display:none} /* the sky shows the weather too */
+  #app:has(.stage) .hudWx{min-height:35px;align-items:center;padding-left:56px} /* as tall as with the icon, for the buttons at its ends */
 }
 /* The stage never scrolls. When it is taller than the window, fitStage() adds these one at a time until it fits:
    tighter spacing, one-line names and news, then smaller sprites, so the scene stays big as long as it can. */
@@ -769,6 +784,7 @@ const ri=(a,b)=>Math.floor(rnd(a,b+1));
 const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=n=>{const v=Math.round(n*100)/100;return (v<0?"-$":"$")+Math.abs(v).toFixed(2).replace(/\.00$/,"")};
+const fmtBar=n=>fmt(n<1000?n:Math.floor(n)); // your money in the HUD: from $1,000 up it drops the cents, so six digits fit on a phone
 const fmtCents=v=>v<0.995?`${Math.round(v*100)}¢`:fmt(v); // what a cup costs to make: 62¢, or $1.05 once it's a dollar
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const plural=(n,one,many)=>n===1?one:(many||one+"s");
@@ -1447,11 +1463,11 @@ function showCash(to){
   el.classList.toggle("neg",to<5);
   if(from===to)return;
   cancelAnimationFrame(hudCash.raf);
-  if(from===null||matchMedia("(prefers-reduced-motion:reduce)").matches){hudCash.shown=to;el.textContent=fmt(to);return}
+  if(from===null||matchMedia("(prefers-reduced-motion:reduce)").matches){hudCash.shown=to;el.textContent=fmtBar(to);return}
   box.classList.remove("up","down");void box.offsetWidth;box.classList.add(to>from?"up":"down"); // restart the flash
   const whole=from%1===0&&to%1===0,t0=performance.now(),dur=300; // whole dollars count in whole dollars
   const step=t=>{const p=clamp((t-t0)/dur,0,1),v=p<1?from+(to-from)*(1-Math.pow(1-p,3)):to; // clamped as in countUp
-    hudCash.shown=v;el.textContent=fmt(whole?Math.round(v):v);if(p<1)hudCash.raf=requestAnimationFrame(step)};
+    hudCash.shown=v;el.textContent=fmtBar(whole?Math.round(v):v);if(p<1)hudCash.raf=requestAnimationFrame(step)};
   hudCash.raf=requestAnimationFrame(step);
 }
 /* ---------- Words and tips: tips explain things; nothing you need to play hides in one ---------- */
