@@ -724,7 +724,7 @@ body:has(.stage){overflow:hidden}
   .hud{gap:5px;padding-inline:8px 4px}
   .hudCoins{gap:3px}
   .hudTray{gap:2px;padding-inline:2px}
-  .hudWx .icon{display:none} /* the sky shows the weather too */
+  .hudWx .icon{--sz:0px} /* no icon: the sky shows the weather too. Not display:none, since the first morning's tip measures it */
   #app:has(.stage) .hudWx{min-height:35px;align-items:center;padding-left:56px} /* as tall as with the icon, for the buttons at its ends */
 }
 /* The stage never scrolls. When it is taller than the window, fitStage() adds these one at a time until it fits:
