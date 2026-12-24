@@ -643,7 +643,7 @@ body:has(.stage){overflow:hidden}
 .cbList{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px}
 .cb{display:flex;align-items:center;gap:6px}
 .cb.none{opacity:.4}
-/* The HUD's upgrade tray: your upgrade slots (5 to 7, by stand level), always in view. Point at or tap one to see its card. On phones the slots shrink to pips. */
+/* The HUD's upgrade tray: your upgrade slots (5 to 7, by stand level), always in view. Point at or tap one to see its card. On phones the tray gets a row of its own. */
 .hudTray{display:flex;align-items:center;gap:4px;padding:4px}
 .tSlot{width:38px;height:38px;border-radius:8px;background:rgba(255,247,224,.16);display:flex;align-items:center;justify-content:center}
 .tSlot.empty{background:none;border:2px dashed rgba(255,247,224,.3)}
@@ -667,7 +667,7 @@ body:has(.stage){overflow:hidden}
   .dock .stepper b{min-width:46px;font-size:var(--fs-md)}
 }
 /* The HUD holds six digits of money at every width, with a full stand (7 upgrade slots) on day 100. Below 1240px it takes two rows:
-   the forecast goes on the second, with sound and help at its left end and End run at its right. */
+   the forecast goes on the second, with sound and help at its left end and End run at its right. Phones add a third row for the upgrades. */
 @media (max-width:1400px){.hud{gap:14px}}
 @media (max-width:1239px){
   :root{--hudH:96px}
@@ -696,24 +696,24 @@ body:has(.stage){overflow:hidden}
   .statChip{flex:1;min-width:0;padding:6px 8px 8px}
   .statChip.cupsAll{display:grid}
   .dock .cupsBy{display:none}
-  .hudTray{gap:3px;padding:6px 4px}
-  .tSlot{position:relative;width:10px;height:10px;border-radius:3px;background:var(--lemon)}
-  .tSlot[data-gear]:hover{background:var(--lemon)}
-  .tSlot:after{content:"";position:absolute;inset:-14px -2px} /* a pip is too small to tap: its tap area runs the height of the HUD and meets its neighbours' */
-  .tSlot.empty{background:none;border:2px solid rgba(255,247,224,.4)}
-  .tSlot .icon{display:none}
-}
-@media (max-width:560px){ /* phones: the star meter becomes one star and the number, and the day a small "Day" over the number, to make room for the upgrade tray */
-  .hud{gap:10px}
+  .hudTray{gap:3px;padding:0}
+  .tSlot{position:relative;width:34px;height:34px}
+  .tSlot:after{content:"";position:absolute;inset:-4px -2px} /* a slightly larger tap area, up to its neighbours' */
+  /* the star meter becomes one star and the number, and the day a small "Day" over the number, to make room for the upgrade tray */
   .starMeter .star:nth-child(n+2){display:none}
   .starMeter{align-items:center;gap:4px}
   .starNum{display:block;font-family:var(--font-display);font-size:var(--fs-lg);color:var(--lemon);line-height:1}
   .hud .calPage{display:none}
   .hud .dayNum{display:flex;flex-direction:column;align-items:center;font-size:var(--fs-lg)}
+  .hud .dayNum small{font-family:var(--font-body);font-size:var(--fs-xs);font-weight:800;line-height:1.1;color:var(--paper2);text-transform:uppercase}
+}
+@media (max-width:560px){ /* phones: the upgrade tray takes a row of its own, between the money and the forecast */
+  .hud{gap:10px;justify-content:space-between}
+  .hudTray{order:5;flex:1 1 100%;justify-content:center;gap:6px}
+  .tSlot:after{inset:-4px -3px}
   #app:has(.stage) .hudWx{gap:4px;padding-inline:66px 62px}
   #app:has(.stage) #btnHelp{left:42px}
   .hudEnd{padding-inline:8px}
-  .hud .dayNum small{font-family:var(--font-body);font-size:var(--fs-xs);font-weight:800;line-height:1.1;color:var(--paper2);text-transform:uppercase}
 }
 @media (max-width:389px){.hudWx b{font-size:var(--fs-md)}}
 @media (max-width:380px){
@@ -723,7 +723,6 @@ body:has(.stage){overflow:hidden}
 @media (max-width:359px){ /* the narrowest phones */
   .hud{gap:5px;padding-inline:8px 4px}
   .hudCoins{gap:3px}
-  .hudTray{gap:2px;padding-inline:2px}
   .hudWx .icon{--sz:0px} /* no icon: the sky shows the weather too. Not display:none, since the first morning's tip measures it */
   #app:has(.stage) .hudWx{min-height:35px;align-items:center;padding-left:56px} /* as tall as with the icon, for the buttons at its ends */
 }
@@ -738,6 +737,7 @@ body:has(.stage){overflow:hidden}
 .stage.fit-tight .dockIn{gap:8px}
 .stage.fit-tight .dock .mLbl{margin-bottom:2px}
 .stage.fit-px2,.stage.fit-px2 .sky{--px:2}
+.stage.fit-min .ground{padding-top:12px}
 .stage.fit-min .spotCard .pName{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage.fit-min .news>*{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage.fit-px1,.stage.fit-px1 .sky{--px:1}
